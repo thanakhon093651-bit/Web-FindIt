@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FindIt - Lost & Found</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- เรียกใช้ CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="login-screen" id="loginScreen">
+    <div class="login-card">
+        <div class="login-logo">🔎 Find<span>It</span></div>
+        <div class="login-cat">🐱</div>
+
+        <h2 id="loginTitle">ยินดีต้อนรับ!</h2>
+        <p id="loginSubtitle">เข้าสู่ระบบเพื่อใช้งาน FindIt</p>
+
+        <input id="registerName" placeholder="ชื่อผู้ใช้งาน" style="display:none">
+        <input id="loginEmail" type="email" placeholder="อีเมล">
+        <input id="loginPassword" type="password" placeholder="รหัสผ่าน">
+
+        <button class="login-btn" id="loginButton" onclick="handleLogin()">
+            เข้าสู่ระบบ
+        </button>
+
+        <span class="switch-login" id="switchLogin" onclick="toggleRegister()">
+            ยังไม่มีบัญชี? สมัครสมาชิก
+        </span>
+    </div>
+</div>
+
+<!-- HEADER -->
+<header>
+    <div class="logo">🔎 Find<span>It</span></div>
+
+    <div class="header-search">
+        <input id="searchInput"
+               placeholder="ค้นหาของที่ต้องการ..."
+               onkeydown="if(event.key==='Enter') searchItem()">
+        <button id="searchBtn" onclick="searchItem()">🔍</button>
+    </div>
+
+    <div class="user-area">
+        <span id="headerName">ผู้ใช้งาน</span>
+        <div class="avatar">👤</div>
+    </div>
+</header>
+
+<div class="container">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <h3>เมนูหลัก</h3>
+
+    <button class="nav-btn active" onclick="showPage('home',this)">
+        🏠 หน้าหลัก
+    </button>
+
+    <button class="nav-btn" onclick="showPage('post',this)">
+        📋 โพสต์ประกาศ
+    </button>
+
+    <button class="nav-btn" onclick="showPage('search',this)">
+        🔍 ค้นหาของ
+    </button>
+
+    <button class="nav-btn" onclick="showPage('notify',this)">
+        🔔 การแจ้งเตือน
+    </button>
+
+    <button class="nav-btn" onclick="showPage('message',this)">
+        💬 ข้อความ
+    </button>
+
+    <button class="nav-btn" onclick="showPage('profile',this)">
+        👤 โปรไฟล์
+    </button>
+
+    <button class="nav-btn" id="adminNav"
+            style="display:none"
+            onclick="showPage('admin',this)">
+        🛡️ จัดการระบบ Admin
+    </button>
+
+    <div class="sidebar-cat">
+        <div>🐱</div>
+        <b>FindIt</b>
+        <p>ช่วยกันตามหาของ 💙</p>
+    </div>
+
+    <button class="nav-btn" onclick="logout()">
+        🚪 ออกจากระบบ
+    </button>
+</aside>
+
+<main>
+
+<!-- HOME -->
+<section id="home" class="page active">
+
+    <div class="banner">
+        <div>
+            <h1>FindIt</h1>
+            <h2>ของหาย...ก็มีคนช่วยหาได้ 💙</h2>
+            <p>พื้นที่สำหรับแจ้งของหายและประกาศของที่พบ</p>
+            <button class="primary-btn" onclick="openPost()">
+                + แจ้งของหาย
+            </button>
+        </div>
+        <div class="banner-art">🔎🎒</div>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-icon">📢</div>
+            <h2 id="totalCount">0</h2>
+            <p>ประกาศทั้งหมด</p>
+        </div>
+
+        <div class="stat">
+            <div class="stat-icon">🔴</div>
+            <h2 id="lostCount">0</h2>
+            <p>ของหาย</p>
+        </div>
+
+        <div class="stat">
+            <div class="stat-icon">🟢</div>
+            <h2 id="foundCount">0</h2>
+            <p>ของที่พบ</p>
+        </div>
+    </div>
+
+    <h2 class="section-title">📢 ประกาศล่าสุด</h2>
+    <div class="cards" id="allItems"></div>
+
+</section>
+
+<!-- POST -->
+<section id="post" class="page">
+
+    <h2 class="section-title">📋 โพสต์ประกาศ</h2>
+
+    <div class="form-box">
+        <h3>ประกาศของหาย / ของที่พบ</h3>
+
+        <label>ประเภทประกาศ</label>
+        <select id="itemType">
+            <option value="ของหาย">🔴 แจ้งของหาย</option>
+            <option value="ของที่พบ">🟢 แจ้งของที่พบ</option>
+        </select>
+
+        <label>ชื่อสิ่งของ *</label>
+        <input id="itemName" placeholder="เช่น กระเป๋าสตางค์สีดำ">
+
+        <label>สถานที่ *</label>
+        <input id="itemPlace" placeholder="เช่น หน้าโรงเรียน">
+
+        <label>วันที่ *</label>
+        <input type="date" id="itemDate">
+
+        <label>รายละเอียด</label>
+        <textarea id="itemDetail" placeholder="รายละเอียดของสิ่งของ..."></textarea>
+
+        <label>รูปภาพสิ่งของ</label>
+
+        <div class="upload-area"
+             onclick="document.getElementById('itemImage').click()">
+            <div>📸</div>
+            <b>คลิกเพื่อเลือกรูปภาพ</b>
+            <p>JPG / PNG / WEBP ขนาดไม่เกิน 8 MB</p>
+        </div>
+
+        <input type="file" id="itemImage"
+               accept="image/*"
+               hidden
+               onchange="previewImage(event)">
+
+        <img id="imagePreview" alt="ตัวอย่างรูปภาพ">
+
+        <button class="primary-btn" onclick="addItem()">
+            📢 โพสต์ประกาศ
+        </button>
+    </div>
+</section>
+
+<!-- SEARCH -->
+<section id="search" class="page">
+
+    <h2 class="section-title">🔍 ค้นหาสิ่งของ</h2>
+
+    <div class="form-box">
+        <input id="searchInput2"
+               placeholder="ชื่อสิ่งของหรือสถานที่..."
+               onkeydown="if(event.key==='Enter') searchItem2()">
+
+        <button class="primary-btn" onclick="searchItem2()">
+            ค้นหา 🔍
+        </button>
+    </div>
+
+    <div id="searchResult" style="margin-top:20px"></div>
+</section>
+
+<!-- NOTIFICATION -->
+<section id="notify" class="page">
+
+    <h2 class="section-title">🔔 การแจ้งเตือน</h2>
+
+    <div id="notificationList">
+        <div class="empty">🔔<br>ยังไม่มีการแจ้งเตือน</div>
+    </div>
+</section>
+
+<!-- MESSAGE -->
+<section id="message" class="page">
+
+    <h2 class="section-title">💬 ข้อความ</h2>
+
+    <div class="form-box message-box">
+        <div class="message-icon">💬</div>
+        <h3>กล่องข้อความ</h3>
+        <p>ระบบแชตยังไม่เปิดใช้งาน</p>
+    </div>
+</section>
+
+<!-- PROFILE -->
+<section id="profile" class="page">
+
+    <h2 class="section-title">👤 โปรไฟล์ของฉัน</h2>
+
+    <div class="profile">
+
+        <div class="profile-avatar">👤</div>
+
+        <h2 id="profileName">ผู้ใช้งาน</h2>
+        <p id="profileEmail"></p>
+
+        <br>
+
+        <label>ชื่อผู้ใช้งาน</label>
+        <input id="username">
+
+        <br>
+
+        <label>อีเมล</label>
+        <input id="userEmail" disabled>
+
+        <br>
+
+        <button class="primary-btn" onclick="saveProfile()">
+            💾 บันทึกข้อมูล
+        </button>
+    </div>
+</section>
+
+<!-- ADMIN -->
+<section id="admin" class="page">
+
+    <h2 class="section-title">🛡️ Admin Dashboard</h2>
+
+    <div class="banner">
+        <div>
+            <h1>Administrator</h1>
+            <h2>ยินดีต้อนรับผู้ดูแลระบบ</h2>
+            <p>จัดการประกาศของเว็บไซต์ FindIt</p>
+        </div>
+        <div class="banner-art">👨‍💻</div>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-icon">📢</div>
+            <h2 id="adminTotal">0</h2>
+            <p>ประกาศทั้งหมด</p>
+        </div>
+
+        <div class="stat">
+            <div class="stat-icon">🔴</div>
+            <h2 id="adminLost">0</h2>
+            <p>ของหาย</p>
+        </div>
+
+        <div class="stat">
+            <div class="stat-icon">🟢</div>
+            <h2 id="adminFound">0</h2>
+            <p>ของที่พบ</p>
+        </div>
+    </div>
+
+    <h2 class="section-title">📋 จัดการประกาศทั้งหมด</h2>
+    <div id="adminItems"></div>
+</section>
+
+</main>
+</div>
+
+<footer>
+    🔎 FindIt | แจ้งของหาย ให้เจอได้เร็วขึ้น 💙
+    <br>© 2026 FindIt
+</footer>
+
+<!-- เรียกใช้ JavaScript -->
+<script src="script.js"></script>
+
+</body>
+</html>
